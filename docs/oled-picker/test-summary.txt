@@ -1,0 +1,16 @@
+timeout 0 boots the default fixture without input
+timeout 0 also boots the default fixture without a virtual video device
+three distinct Fedora, Ubuntu and automatic Windows icons; Left/Right and Windows fixture boot
+Ubuntu metadata decorates the entry without changing the entry selection or payload
+F4 preserves the selection; stock Right shortcut then boots the chosen entry
+640x480 shows three tiles at a time and scrolls to the off-screen fourth
+exact RGB 0,0,0 beyond the dialog and untinted gray UI surfaces at 1280x800 and 640x480
+seven-entry overflow scrolls both ways and preserves the exact long-title selection
+unrelated EFI entry with a Fedora display title stays neutral
+unset option remains stock text even when GOP exists
+unrenderable title falls back without modifying or hiding the entry
+countdown still automatically boots the selected default
+four separate rounded keycaps fit at 1280x800 and 640x480 and remain visible during countdown
+Space opens the opt-in hidden picker; Enter boots selected entry
+one-shot consumed, real counter rename persisted, next boot chose stable
+Type #2 mock uses embedded ID even when IMAGE_ID and the display name differ

@@ -153,6 +153,18 @@
       </varlistentry>
 
       <varlistentry>
+        <term>graphical-menu</term>
+
+        <listitem><para>Downstream opt-in. Takes a boolean. If enabled, and if the boot menu
+        is actually shown, render a horizontal graphical picker using the current UEFI Graphics Output
+        Protocol mode. This option does not make a hidden menu appear or change its timeout.
+        The renderer uses embedded ASCII text and falls back to the text menu if the displayed
+        titles cannot be shown or the graphics output is unavailable. Left and Right select an
+        entry and Enter boots it in the graphical menu. Press F4 to switch to
+        the text menu for the current invocation. Off by default.</para></listitem>
+      </varlistentry>
+
+      <varlistentry>
         <term>console-mode</term>
 
         <listitem><para>This option configures the resolution of the console. This may be changed in

@@ -2,6 +2,10 @@
 
 System and Service Manager
 
+> **Downstream experiment:** This branch adds an optional OLED-black
+> startup picker to **systemd-boot**, intended for GOFR. It is not an
+> upstream systemd release. See the [picker setup and VM-test guide](docs/oled-picker/README.md).
+
 [![OBS Packages Status](https://build.opensuse.org/projects/system:systemd/packages/systemd/badge.svg?type=default)](https://build.opensuse.org/project/show/system:systemd)<br/>
 [![Semaphore CI 2.0 Build Status](https://the-real-systemd.semaphoreci.com/badges/systemd/branches/main.svg?style=shields)](https://the-real-systemd.semaphoreci.com/projects/systemd)<br/>
 [![Coverity Scan Status](https://scan.coverity.com/projects/350/badge.svg)](https://scan.coverity.com/projects/systemd)<br/>

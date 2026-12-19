@@ -21,6 +21,7 @@
 #include "line-edit.h"
 #include "measure.h"
 #include "measure-smbios.h"
+#include "menu-graphics.h"
 #include "memory-util.h"
 #include "next-boot.h"
 #include "part-discovery.h"
@@ -125,6 +126,7 @@ typedef struct BootEntry {
         char16_t *id_without_profile; /* same, but without any profile id suffixed */
         char16_t *title_show; /* The string to actually display (this is made unique before showing) */
         char16_t *title;      /* The raw (human-readable) title string of the entry (not necessarily unique) */
+        char16_t *os_id;      /* For Type #2, the embedded os-release ID, if any. */
         char16_t *sort_key;   /* The string to use as primary sort key, usually ID= from os-release, possibly suffixed */
         char16_t *version;    /* The raw (human-readable) version string of the entry */
         char16_t *machine_id;
@@ -180,6 +182,7 @@ typedef struct {
         bool use_saved_entry_preferred;
         bool use_saved_entry_preferred_efivar;
         bool beep;
+        bool graphical_menu;
         bool sysfail_occurred;
         bool netboot;         /* Whether we have been booted from the network */
         int64_t console_mode;
@@ -518,6 +521,37 @@ static bool config_has_os_entries(const Config *config) {
         return false;
 }
 
+static MenuIcon menu_entry_icon(const BootEntry *entry) {
+        assert(entry);
+
+        if (entry->type == LOADER_AUTO_WINDOWS ||
+            (IN_SET(entry->type, LOADER_EFI, LOADER_EFI_NEXT_BOOT) &&
+             entry->loader && strcaseeq16(entry->loader, u"\\EFI\\Microsoft\\Boot\\bootmgfw.efi")))
+                return MENU_ICON_WINDOWS;
+
+        if (!LOADER_TYPE_IS_OS(entry->type))
+                return MENU_ICON_TOOL;
+
+        /* An icon is only a presentation hint. Never guess from a display title, and
+         * never use the hint for trust decisions or to change entry ordering. */
+        const char16_t *id = entry->os_id ?: entry->sort_key;
+        if (streq16(id, u"fedora"))
+                return MENU_ICON_FEDORA;
+        if (streq16(id, u"ubuntu"))
+                return MENU_ICON_UBUNTU;
+        if (IN_SET(entry->type, LOADER_LINUX, LOADER_UKI, LOADER_TYPE2_UKI, LOADER_UKI_URL))
+                return MENU_ICON_LINUX;
+        return MENU_ICON_DISK;
+}
+
+static bool menu_key_needs_text(uint64_t key) {
+        return IN_SET(key,
+                      KEYPRESS(0, SCAN_F4, 0),
+                      KEYPRESS(0, 0, 'e'), KEYPRESS(0, 0, 'E'),
+                      KEYPRESS(0, 0, 'p'), KEYPRESS(0, 0, 'P'),
+                      KEYPRESS(0, 0, 'r'), KEYPRESS(0, 0, 'R'));
+}
+
 static bool menu_run(
                 Config *config,
                 BootEntry **chosen_entry,
@@ -570,9 +604,45 @@ static bool menu_run(
         if (!have_os)
                 status = xstrdup16(u"No operating system boot entries found.");
 
+        /* Only acquire GOP after the existing policy decides to show the menu. */
+        MenuGraphics *graphical = config->graphical_menu ? menu_graphics_open(config->n_entries) : NULL;
+        bool have_pending_key = false;
+        uint64_t pending_key = 0;
+
+        if (graphical) {
+                visible_max = menu_graphics_tiles(graphical);
+                idx_first = MIN(idx_highlight, config->n_entries - visible_max);
+                idx_last = idx_first + visible_max - 1;
+        }
+
         size_t line_width = 0, entry_padding = 3;
         while (IN_SET(action, ACTION_CONTINUE, ACTION_FIRMWARE_SETUP)) {
                 uint64_t key;
+
+                if (timeout_remain > 0) {
+                        free(status);
+                        status = xasprintf("Boot in %"PRIu64"s.", timeout_remain);
+                }
+
+                if (graphical) {
+                        MenuGraphicsTile tiles[MENU_GRAPHICS_MAX_TILES];
+                        for (size_t i = 0; i < visible_max; i++) {
+                                const BootEntry *entry = config->entries[idx_first + i];
+                                tiles[i] = (MenuGraphicsTile) {
+                                        .title = entry->title_show,
+                                        .icon = menu_entry_icon(entry),
+                                        .selected = idx_first + i == idx_highlight,
+                                        .default_entry = idx_first + i == config->idx_default_efivar,
+                                };
+                        }
+
+                        if (menu_graphics_draw(graphical, tiles, visible_max, idx_first, config->n_entries, status) == EFI_SUCCESS)
+                                goto read_key;
+
+                        /* No usable graphics or label: render the existing text menu instead. */
+                        graphical = menu_graphics_close(graphical);
+                        new_mode = true;
+                }
 
                 if (new_mode) {
                         console_query_mode(&x_max, &y_max);
@@ -685,11 +755,6 @@ static bool menu_run(
                         highlight = false;
                 }
 
-                if (timeout_remain > 0) {
-                        free(status);
-                        status = xasprintf("Boot in %"PRIu64"s.", timeout_remain);
-                }
-
                 if (status) {
                         /* If we draw the last char of the last line, the screen will scroll and break our
                          * input. Therefore, draw one less character then we could for the status message.
@@ -710,11 +775,18 @@ static bool menu_run(
                         print_at(0, y_status, COLOR_NORMAL, clearline + 1); /* See comment above. */
                 }
 
-                /* Beep several times so that the selected entry can be distinguished. */
-                if (config->beep)
-                        beep(idx_highlight + 1);
+        read_key:
+                if (have_pending_key) {
+                        key = pending_key;
+                        have_pending_key = false;
+                        err = EFI_SUCCESS;
+                } else {
+                        /* Beep several times so that the selected entry can be distinguished. */
+                        if (config->beep)
+                                beep(idx_highlight + 1);
 
-                err = console_key_read(&key, timeout_remain > 0 ? 1000 * 1000 : UINT64_MAX);
+                        err = console_key_read(&key, timeout_remain > 0 ? 1000 * 1000 : UINT64_MAX);
+                }
                 if (err == EFI_NOT_READY)
                         /* No input device returned a key, try again. This
                          * normally should not happen. */
@@ -752,7 +824,31 @@ static bool menu_run(
                         continue;
                 }
 
+                if (graphical && menu_key_needs_text(key)) {
+                        graphical = menu_graphics_close(graphical);
+                        new_mode = true;
+                        /* F4 only changes presentation. Replay existing console actions once their
+                         * text layout is ready, without discarding the user's key. */
+                        if (key != KEYPRESS(0, SCAN_F4, 0)) {
+                                pending_key = key;
+                                have_pending_key = true;
+                        }
+                        continue;
+                }
+
                 switch (key) {
+                case KEYPRESS(0, SCAN_LEFT, 0):
+                        if (graphical && idx_highlight > 0)
+                                idx_highlight--;
+                        break;
+
+                case KEYPRESS(0, SCAN_RIGHT, 0):
+                        if (!graphical)
+                                action = ACTION_RUN; /* Keep the stock text menu shortcut. */
+                        else if (idx_highlight < config->n_entries - 1)
+                                idx_highlight++;
+                        break;
+
                 case KEYPRESS(0, SCAN_UP, 0):
                 case KEYPRESS(0, SCAN_VOLUME_UP, 0):  /* Handle phones/tablets that only have a volume up/down rocker + power key (and otherwise just touchscreen input) */
                 case KEYPRESS(0, 0, 'k'):
@@ -802,7 +898,6 @@ static bool menu_run(
                 case KEYPRESS(0, 0, '\r'):
                 case KEYPRESS(0, SCAN_F3, 0):      /* EZpad Mini 4s firmware sends malformed events */
                 case KEYPRESS(0, SCAN_F3, '\r'):   /* Teclast X98+ II firmware sends malformed events */
-                case KEYPRESS(0, SCAN_RIGHT, 0):
                 case KEYPRESS(0, SCAN_SUSPEND, 0): /* Handle phones/tablets with only a power key + volume up/down rocker (and otherwise just touchscreen input) */
                         action = ACTION_RUN;
                         break;
@@ -998,6 +1093,8 @@ static bool menu_run(
                         highlight = true;
         }
 
+        menu_graphics_close(graphical);
+
         /* Update EFI vars after we left the menu to reduce NVRAM writes. */
 
         if (default_efivar_saved != config->idx_default_efivar) {
@@ -1082,6 +1179,7 @@ static BootEntry* boot_entry_free(BootEntry *entry) {
         free(entry->title_show);
         free(entry->title);
         free(entry->sort_key);
+        free(entry->os_id);
         free(entry->version);
         free(entry->machine_id);
         free(entry->loader);
@@ -1195,6 +1293,10 @@ static void config_defaults_load_from_file(Config *config, char *content) {
                 } else if (streq8(key, "beep")) {
                         if (!parse_boolean(value, &config->beep))
                                 log_warning("Error parsing 'beep' config option, ignoring: %s", value);
+
+                } else if (streq8(key, "graphical-menu")) {
+                        if (!parse_boolean(value, &config->graphical_menu))
+                                log_warning("Error parsing 'graphical-menu' config option, ignoring: %s", value);
 
                 } else if (streq8(key, "reboot-on-error")) {
                         if (streq8(value, "auto"))
@@ -2511,6 +2613,7 @@ static void boot_entry_add_type2(
                         .device = device,
                         .loader = xasprintf("%ls\\%ls", path, filename),
                         .sort_key = xstrdup16(good_sort_key),
+                        .os_id = TAKE_PTR(os_id),
                         .key = 'l',
                         .tries_done = -1,
                         .tries_left = -1,

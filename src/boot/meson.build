@@ -368,6 +368,7 @@ systemd_boot_sources = files(
         'boot.c',
         'fwupdate.c',
         'line-edit.c',
+        'menu-graphics.c',
         'next-boot.c',
 )
 
