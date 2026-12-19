@@ -4,17 +4,17 @@ The picker is intended for GOFR. It was first tested against upstream v263
 and is now applied to [systemd 264~devel](https://github.com/systemd/systemd/tree/c6c5f6a6e928cc7d1e58efe0b45861cd3b495d61),
 the original tip of this fork. The UEFI renderer draws a
 rounded neutral-charcoal dialog over an exact `#000000` backdrop, horizontal
-OS tiles, a warm orange keyboard focus outline, and four separate keycaps for Left, Right,
+OS tiles, an Adwaita Blue keyboard focus outline, and four separate keycaps for Left, Right,
 Enter and F4. It does not run or link GTK or libadwaita in firmware.
 
-The single orange focus accent is inspired by [Canonical’s Ubuntu colors](https://design.ubuntu.com/brand/colour-palette).
+The outline uses [libadwaita’s dark standalone blue](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/css-variables.html) (`#81d0ff`), rather than the blue intended for background fills.
 Dialog, tile, selection and shortcut backgrounds are untinted neutral grays. Only the OS artwork and focus outline carry color. The layout follows the GNOME HIG on [typography](https://developer.gnome.org/hig/guidelines/typography.html),
 [keyboard navigation](https://developer.gnome.org/hig/guidelines/keyboard.html)
 and [thumbnail grids](https://developer.gnome.org/hig/patterns/containers/grid-views.html).
 The help row follows the distinction between keycaps and labels in
 [Adw.ShortcutLabel](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.10/class.ShortcutLabel.html).
 The small embedded raster tables are based on [GNOME Adwaita Sans 49.0](https://github.com/GNOME/adwaita-fonts/tree/49.0)
-and distributed under OFL-1.1. The 26 distro badges and four system/neutral
+and distributed under OFL-1.1. The 33 OS badges and four system/neutral
 badges are original designs with a common rounded-square app-icon plate,
 layered silhouettes, gentle highlights and a shaded lower edge. The
 [Yaru icon guidelines](https://github.com/ubuntu/yaru/wiki/%234-Help-for-creating-yaru-icons)
@@ -36,11 +36,11 @@ keep their own pictogram. Unsupported title glyphs continue to fall back to
 text. Entry names, ordering, and boot behavior keep the normal selection policy;
 a Type #1 sort key continues to affect ordering as specified by BLS.
 
-### Recognized Linux distro keys
+### Recognized OS keys
 
 The first key in each row is the primary spelling used by the fixtures.
 Other spellings are exact aliases or related releases, not inferred family
-matches. All 26 recognized distro entries have a distinct original
+matches. All 33 recognized OS identities have a distinct original
 pictogram in this build. Unknown entries still use a neutral badge.
 
 | Badge | Exact IDs or Type #1 sort keys |
@@ -71,6 +71,19 @@ pictogram in this build. Unknown entries still use a neutral badge.
 | Nobara | `nobara` |
 | elementary OS | `elementary`, `elementaryos` |
 | Zorin OS | `zorin`, `zorinos` |
+| Amazon Linux | [`amzn`](https://docs.aws.amazon.com/linux/al2023/ug/ident-os-release.html) |
+| Deepin | `deepin` (from [Deepin 25 base-files 25-6deepin6](https://ftp.acc.umu.se/mirror/linuxdeepin/packages/beige/pool/main/b/base-files/base-files_25-6deepin6_amd64.deb)) |
+| FreeBSD | [`freebsd`](https://github.com/freebsd/freebsd-src/blob/main/libexec/rc/rc.d/os-release), Type #1 only |
+| KDE Linux | [`kde-linux`](https://github.com/KDE/kde-linux/blob/master/mkosi.postinst.chroot) |
+| LiberNT | [`libernt`](https://github.com/LiberNT/LiberNT), Type #1 only |
+| Oracle Linux | [`ol`](https://blogs.oracle.com/linux/kvm-nested-virtualization-in-oci) |
+| GNOME OS | [`org.gnome.os`](https://github.com/GNOME/gnome-build-meta/blob/master/files/os-release/os-release.sysupdate.in) |
+
+FreeBSD and LiberNT are explicit decorations for already bootable Type #1
+EFI entries. Add the listed `sort-key` to an existing entry to opt in. This
+does not discover, install, chainload differently, or establish boot support for
+either OS. A Linux UKI that supplies one of those two keys still uses the
+generic Linux badge.
 
 ## Use in a disposable EFI VM
 
@@ -156,11 +169,12 @@ The tests require QEMU, matching OVMF CODE/VARS files, GCC, GNU binutils,
 dosfstools, mtools, and Pillow. They use temporary FAT disks, private OVMF
 variable stores, and mock EFI fixtures. It writes captures and fixture debug
 output to the requested output directory. See the [verified test result list](test-summary.txt).
-All 16 checks passed with QEMU 10.0.13 (TCG) and OVMF 2025.02. Framebuffer pixel checks prove the actual captured backdrop is RGB (0, 0, 0)
-and panel/tile/keycap fills are grayscale at 1280×800 and 640×480. This is not
-a physical display or power measurement. The named Fedora and Windows
-entries are fixtures, not running operating systems. Physical firmware,
-Secure Boot, and boot times were not tested.
+Framebuffer checks use QEMU 10.0.13 (TCG) and OVMF 2025.02.
+They check the exact `#000000` backdrop, untinted panels and tiles, and the
+navigation outline changing from neutral gray to `#81d0ff` only on the
+selected tile. Labels and boot payloads in the tests are isolated EFI fixtures,
+not running operating systems. Secure Boot tests use disposable guest keys;
+physical firmware, production trust, OLED power and boot times are not measured.
 
 ### Rendering stress and fallback checks
 
@@ -184,8 +198,7 @@ asserts each successful EFI pool allocation is released.
 
 Run the VM command above again with `--stress-only` and a different output
 directory to test multiple real OVMF video modes, sustained keyboard input,
-countdown redraws and text-mode recovery. Use the same suite on the
-unmodified EFI for a pixel-for-pixel reference.
+countdown redraws and text-mode recovery. Use the same suite on an earlier graphical build to compare common behavior or pixel regions.
 
 Use `--icons-only` with the same VM command to check the distro badge
 catalogue: both compact and normal Type #1 carousels, the 2x layout,

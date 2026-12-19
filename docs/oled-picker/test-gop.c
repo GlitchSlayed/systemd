@@ -318,7 +318,7 @@ static void distro_matrix(void) {
                 assert(menu_graphics_icon_for_id(cases[i].id) == cases[i].icon);
 
         static const char16_t *const unknown[] = { NULL, u"", u"FEDORA", u"Ubuntu", u"arch-candidate",
-                u"bazzite-fedora", u"fedoraé", u"Fedora Linux", u"generic", u"fedora_42", u"debian/unstable" };
+                u"bazzite-fedora", u"fedoraé", u"Fedora Linux", u"generic", u"fedora_42", u"debian/unstable", u"Deepin", u"LibreNT", u"kde", u"gnome" };
         for (size_t i = 0; i < sizeof(unknown) / sizeof(unknown[0]); i++)
                 assert(menu_graphics_icon_for_id(unknown[i]) == _MENU_ICON_MAX);
         char16_t long_id[8193];

@@ -36,6 +36,13 @@ typedef enum MenuIcon {
         MENU_ICON_NOBARA,
         MENU_ICON_ELEMENTARY,
         MENU_ICON_ZORIN,
+        MENU_ICON_AMAZON,
+        MENU_ICON_DEEPIN,
+        MENU_ICON_FREEBSD,
+        MENU_ICON_KDE,
+        MENU_ICON_LIBERNT,
+        MENU_ICON_ORACLE,
+        MENU_ICON_GNOME,
         _MENU_ICON_MAX,
 } MenuIcon;
 

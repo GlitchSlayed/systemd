@@ -33,7 +33,8 @@ static const Pixel color_dialog = GRAY(35);
 static const Pixel color_dialog_edge = GRAY(59);
 static const Pixel color_tile = GRAY(47);
 static const Pixel color_selected = GRAY(65);
-static const Pixel color_focus = RGB(244, 150, 115);
+/* Libadwaita dark standalone blue, used on the neutral tile rather than as a fill. */
+static const Pixel color_focus = RGB(129, 208, 255);
 static const Pixel color_keycap = GRAY(54);
 static const Pixel color_keycap_edge = GRAY(92);
 static const Pixel color_dim = GRAY(186);
@@ -362,6 +363,13 @@ MenuIcon menu_graphics_icon_for_id(const char16_t *id) {
                 { u"elementaryos", MENU_ICON_ELEMENTARY },
                 { u"zorin", MENU_ICON_ZORIN },
                 { u"zorinos", MENU_ICON_ZORIN },
+                { u"amzn", MENU_ICON_AMAZON },
+                { u"deepin", MENU_ICON_DEEPIN },
+                { u"freebsd", MENU_ICON_FREEBSD },
+                { u"kde-linux", MENU_ICON_KDE },
+                { u"libernt", MENU_ICON_LIBERNT },
+                { u"ol", MENU_ICON_ORACLE },
+                { u"org.gnome.os", MENU_ICON_GNOME },
         };
 
         if (id && *id)

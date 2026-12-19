@@ -37,7 +37,7 @@ for src in (opts.efi, opts.ovmf_code, opts.ovmf_vars):
     assert src.is_file(), src
 FIXTURE = Path(__file__).with_name("efi-fixture.c")
 PANEL = (65, 65, 65)
-OUTLINE = (244, 150, 115)
+OUTLINE = (129, 208, 255)  # Libadwaita dark standalone blue
 
 def run(cmd, **kwargs):
     return subprocess.run([str(x) for x in cmd], check=True, **kwargs)
@@ -190,7 +190,7 @@ def shortcut_keycaps(img):
     assert len(segments) == 4, (img.size, segments)
     assert segments[0][0] > img.width//10 and segments[-1][1] < 9*img.width//10, segments
 
-def oled_surfaces(img, tile_count=3):
+def oled_surfaces(img, tile_count=3, focused=0):
     """Verify exact framebuffer colors, not display/monitor calibration."""
     w,h = img.size
     scale = 2 if w >= 1800 and h >= 880 else 1
@@ -208,8 +208,11 @@ def oled_surfaces(img, tile_count=3):
     assert img.getpixel((dialog_x+12*scale,dialog_y+76*scale)) == (35,35,35)
     origin_y = (h-384*scale)//2
     first_tile_x = (w-viewport*scale)//2 + (viewport-row_width)//2*scale
-    assert img.getpixel((first_tile_x+12*scale,origin_y+202*scale)) == PANEL
-    assert img.getpixel((first_tile_x+(188+12)*scale,origin_y+202*scale)) == (47,47,47)
+    for index in range(tile_count):
+        x = first_tile_x + index*188*scale
+        selected = index == focused
+        assert img.getpixel((x+85*scale,origin_y+110*scale)) == (OUTLINE if selected else (68,68,68)), (img.size, index)
+        assert img.getpixel((x+12*scale,origin_y+202*scale)) == (PANEL if selected else (47,47,47)), (img.size, index)
     # All color outside icon artwork is the exact focus-outline tone.
     for y in range(h):
         if origin_y+124*scale <= y < origin_y+196*scale:
@@ -537,7 +540,7 @@ def icon_pages(tmp, tag, fat, resolution, entries):
 def distro_checks(tmp):
     stable = fixture(tmp,"stable")
     by_icon = {row["icon"]:row for row in json.loads(Path(__file__).with_name("distro-fixtures.json").read_text())}
-    assert len(by_icon) == 26
+    assert len(by_icon) == 33
     by_id = {identity:row for row in by_icon.values() for identity in row["ids"]}
     identities = sorted(by_id)
     # The canonical Fedora/Ubuntu/Windows colors are covered here as well as by the older smoke suite.
@@ -583,6 +586,29 @@ def distro_checks(tmp):
         vm.expect_payload("stable",gallery_rows[0][0])
     passed_check("SteamOS, Bazzite, CachyOS, Mint and Pop!_OS all match the original Yaru-style pixels in OVMF")
 
+    extra_names = ("DEEPIN", "KDE", "LIBERNT", "ORACLE", "GNOME")
+    extra_settings = sorted((by_icon[n]["ids"][0], by_icon[n]) for n in extra_names)
+    extra_rows = [(f"extra-{i}.conf", row["name"], "stable") for i, (_, row) in enumerate(extra_settings)]
+    extra = esp(tmp, "yaru-blue-extra", "menu-force", "yes", extra_rows, extra=f"default {extra_rows[0][0]}\n",
+                sort_keys={leaf: identity for (leaf, _, _), (identity, _) in zip(extra_rows, extra_settings)})
+    for width,height in ((640,480),(1280,800),(1920,1080)):
+        tag = f"yaru-blue-extra-picker-{width}"
+        with VM(tmp, tag, extra, fresh_vars(tmp, tag), resolution=(width,height)) as vm:
+            first_img = vm.wait_screen(is_graph, tag+"-initial")
+            slots = visible_tiles(first_img)
+            assert slots == {640:3, 1280:5, 1920:4}[width]
+            oled_surfaces(first_img, tile_count=slots, focused=0)
+            vm.key("right")
+            img = vm.wait_screen(lambda img: is_graph(img) and
+                                 ImageChops.difference(first_img, img).getbbox() is not None, tag)
+            oled_surfaces(img, tile_count=slots, focused=1)
+            shortcut_keycaps(img)
+            for j,(_,row) in enumerate(extra_settings[:slots]):
+                icon_expect(img,j,slots,row["name"],row["icon"])
+            vm.key("ret")
+            vm.expect_payload("stable",extra_rows[1][0])
+    passed_check("Adwaita blue moves exclusively between the exact selected tile outlines at 640x480, 1280x800, and 1920x1080")
+
     # Distinct canonical Type #2 cases plus deliberately misleading IMAGE_ID and ID_LIKE.
     uki = esp(tmp,"distro-ukis","menu-force","yes",[],extra="default uki-00.efi\n")
     run(["mmd","-i",uki,"::/EFI/Linux"])
@@ -591,7 +617,7 @@ def distro_checks(tmp):
         leaf = f"uki-{i:02d}.efi"
         distro_image(tmp,uki,stable,leaf,[f'ID={row["ids"][0]}',f'IMAGE_ID=aaa-{i:02d}',
                      f'PRETTY_NAME={row["name"]}',"ID_LIKE=ubuntu"])
-        uk_cases.append((leaf,row["name"],row["icon"]))
+        uk_cases.append((leaf,row["name"],"LINUX" if row.get("type1_only") else row["icon"]))
     # IMAGE_ID still determines upstream order where applicable, never identity.
     for j,fields in enumerate((["IMAGE_ID=arch","ID_LIKE=fedora"],["ID=unrecognized","IMAGE_ID=fedora"],
                                ["ID=ubuntunot","IMAGE_ID=debian"],["ID=","IMAGE_ID=ubuntu"]), len(uk_cases)):
@@ -604,7 +630,9 @@ def distro_checks(tmp):
     order = sorted([("aaa-"+f"{i:02d}",entry) for i,entry in enumerate(known)] +
                    [(image,entry) for image,entry in zip(("arch","fedora","debian","ubuntu"),ambiguous)])
     icon_pages(tmp,"uki-metadata",uki,(1280,800),[entry for _,entry in order])
-    passed_check(f"{len(known)} Type #2 distros match the original art; {len(ambiguous)} missing/empty/unknown IDs ignore titles, IMAGE_ID, and ID_LIKE")
+    type1_only = sum(row.get("type1_only", False) for row in by_icon.values())
+    passed_check(f"{len(known)-type1_only} recognized Type #2 IDs; {type1_only} Type #1-only and "
+                 f"{len(ambiguous)} missing/empty/unknown IDs use neutral Linux art and ignore title, IMAGE_ID, ID_LIKE")
 
     hidden = esp(tmp,"distro-hidden-many","0","yes",aliases,
                  sort_keys={leaf:identity for (leaf,_,_),identity in zip(aliases,identities)},

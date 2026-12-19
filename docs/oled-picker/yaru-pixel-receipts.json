@@ -178,5 +178,47 @@
     "focused": "c3e3efe2841bd5776a93d2c9fa0f0718b1f6d828f8baba2aa9a1917767e98cc5",
     "palette": 71,
     "spans": 800
+  },
+  "AMAZON": {
+    "idle": "ec6861489119f616888fd08bb20b3844f1912512530bcc2e1d7706a1beb4c3cc",
+    "focused": "9633c4d59a5ab3ac65328890bf87bec75f633369af1d84c92a4d3f52e237d1ad",
+    "palette": 73,
+    "spans": 703
+  },
+  "DEEPIN": {
+    "idle": "762809b51cb459f4455130eb46c0a1a13e60cecf99843dd22d831c35af54b425",
+    "focused": "f54c8f045e53d15b995e54eae0e77e30dfddb33a66c19b6f4b350d52c25f28d8",
+    "palette": 81,
+    "spans": 799
+  },
+  "FREEBSD": {
+    "idle": "9795d25bc9c79ee0701cdcb99654ff90e8e15a5cd3093580cbaf3d2c815269d9",
+    "focused": "17d48045f42b7e0ce4405bee38e4cc8c43eea4e0d83c9a150c4a3d398d5c3b00",
+    "palette": 88,
+    "spans": 1008
+  },
+  "KDE": {
+    "idle": "1850394b47a7dd79ccb11a5dd307d23792e5138e1ab0519b3a21f8172a41b7ec",
+    "focused": "9a20219289ce235cf8a13ec362bea7b4fbf22a501ab0dfaff00054dacad60061",
+    "palette": 68,
+    "spans": 1046
+  },
+  "LIBERNT": {
+    "idle": "c3feb77ef2242ea11b012fea0a7231f84542f8a995263ea18d488b11d138ad08",
+    "focused": "9018bb89582bd4dbc81fdc41cc3b633d3a8fa562174680f4e879a49916e25692",
+    "palette": 75,
+    "spans": 998
+  },
+  "ORACLE": {
+    "idle": "b614bedf8e63a2dfa2367c3a1d50448fba74a17655d51b55c7a7070d3b69b09b",
+    "focused": "b55bc560a439df838f4411e719e28f8caf8948bf3560fc3f2a52e62e9576bbfc",
+    "palette": 68,
+    "spans": 1018
+  },
+  "GNOME": {
+    "idle": "3178f6b46140fc1e7f6d3b3934059d0cbb56730e24c698059f0f25720b13f41f",
+    "focused": "28e003a519614cc27060f55e7d6e8ec3137fee12ffbfd960b69bb58574062d0a",
+    "palette": 68,
+    "spans": 908
   }
 }

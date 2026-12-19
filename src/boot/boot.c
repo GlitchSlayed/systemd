@@ -536,7 +536,9 @@ static MenuIcon menu_entry_icon(const BootEntry *entry) {
          * never use the hint for trust decisions or to change entry ordering. */
         const char16_t *id = entry->type == LOADER_TYPE2_UKI ? entry->os_id : entry->sort_key;
         MenuIcon icon = menu_graphics_icon_for_id(id);
-        if (icon != _MENU_ICON_MAX)
+        /* Non-Linux EFI systems have explicit BLS labels, not Linux UKI identities. */
+        if (icon != _MENU_ICON_MAX &&
+            !(entry->type == LOADER_TYPE2_UKI && IN_SET(icon, MENU_ICON_LIBERNT, MENU_ICON_FREEBSD)))
                 return icon;
         if (IN_SET(entry->type, LOADER_LINUX, LOADER_UKI, LOADER_TYPE2_UKI, LOADER_UKI_URL))
                 return MENU_ICON_LINUX;

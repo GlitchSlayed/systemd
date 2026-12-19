@@ -24,5 +24,12 @@
   {"icon": "CACHY", "name": "CachyOS", "ids": ["cachyos"]},
   {"icon": "NOBARA", "name": "Nobara", "ids": ["nobara"]},
   {"icon": "ELEMENTARY", "name": "elementary OS", "ids": ["elementary", "elementaryos"]},
-  {"icon": "ZORIN", "name": "Zorin OS", "ids": ["zorin", "zorinos"]}
+  {"icon": "ZORIN", "name": "Zorin OS", "ids": ["zorin", "zorinos"]},
+  {"icon": "AMAZON", "name": "Amazon Linux", "ids": ["amzn"]},
+  {"icon": "DEEPIN", "name": "Deepin", "ids": ["deepin"]},
+  {"icon": "FREEBSD", "name": "FreeBSD", "ids": ["freebsd"], "type1_only": true},
+  {"icon": "KDE", "name": "KDE Linux", "ids": ["kde-linux"]},
+  {"icon": "LIBERNT", "name": "LiberNT", "ids": ["libernt"], "type1_only": true},
+  {"icon": "ORACLE", "name": "Oracle Linux", "ids": ["ol"]},
+  {"icon": "GNOME", "name": "GNOME OS", "ids": ["org.gnome.os"]}
 ]
