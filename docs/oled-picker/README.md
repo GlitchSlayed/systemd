@@ -14,18 +14,63 @@ and [thumbnail grids](https://developer.gnome.org/hig/patterns/containers/grid-v
 The help row follows the distinction between keycaps and labels in
 [Adw.ShortcutLabel](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.10/class.ShortcutLabel.html).
 The small embedded raster tables are based on [GNOME Adwaita Sans 49.0](https://github.com/GNOME/adwaita-fonts/tree/49.0)
-and distributed under OFL-1.1. The Fedora letter tile, Ubuntu orbit, Windows-style window pane, Linux penguin,
-neutral disk and utility pictograms are original firmware primitives. They do
-not copy official OS artwork or imply any endorsement.
+and distributed under OFL-1.1. The 26 distro badges and four system/neutral
+badges are original designs with a common rounded-square app-icon plate,
+layered silhouettes, gentle highlights and a shaded lower edge. The
+[Yaru icon guidelines](https://github.com/ubuntu/yaru/wiki/%234-Help-for-creating-yaru-icons)
+and [GNOME app-icon HIG](https://developer.gnome.org/hig/guidelines/app-icons.html)
+informed the visual style; no Yaru or distro logo files, vector paths, or
+brand assets were imported. The icons do not imply association or endorsement.
+See [the editable originals](yaru-art.py) and [how to reproduce the atlas](#artwork).
+There is no runtime download, image parsing, icon allocation or per-distro dependency.
 
 Icons are presentation hints, **not identity or trust indicators**. A Type #2
-image uses the embedded os-release `ID=` where present. A Type #1 entry can
-use an exact `sort-key fedora` or `sort-key ubuntu`. Windows uses systemd-boot’s
-autodetected entry class or the conventional Microsoft Boot Manager path.
-The renderer does not infer an OS from the visible title. Unrecognized Linux
+UKI uses only the exact embedded [os-release `ID=`](https://www.freedesktop.org/software/systemd/man/latest/os-release.html),
+even if its `IMAGE_ID=`, `ID_LIKE=`, or display title suggests another system.
+For [Type #1](https://uapi-group.org/specifications/specs/boot_loader_specification/),
+an exact, case-sensitive `sort-key` from the table below is a presentation hint.
+Windows keeps systemd-boot’s autodetected entry class or the conventional
+Microsoft Boot Manager path, ahead of the sort-key hint. Unrecognized Linux
 entries get a penguin, unknown EFI entries a neutral disk, and utility entries
-keep their own pictogram. Entry names, ordering, and boot behavior remain
-controlled by the unmodified selection policy.
+keep their own pictogram. Unsupported title glyphs continue to fall back to
+text. Entry names, ordering, and boot behavior keep the normal selection policy;
+a Type #1 sort key continues to affect ordering as specified by BLS.
+
+### Recognized Linux distro keys
+
+The first key in each row is the primary spelling used by the fixtures.
+Other spellings are exact aliases or related releases, not inferred family
+matches. All 26 recognized distro entries have a distinct original
+pictogram in this build. Unknown entries still use a neutral badge.
+
+| Badge | Exact IDs or Type #1 sort keys |
+| --- | --- |
+| Fedora | `fedora`, `fedora-asahi-remix` |
+| Ubuntu | `ubuntu` |
+| Debian | `debian` |
+| Arch Linux | `arch`, `archlinux` |
+| openSUSE / SUSE | `opensuse`, `opensuse-microos`, `opensuse-aeon`, `opensuse-kalpa`, `sles`, `sled` |
+| openSUSE Leap | `opensuse-leap` |
+| openSUSE Tumbleweed | `opensuse-tumbleweed` |
+| Linux Mint | `linuxmint`, `mint`, `lmde` |
+| Pop!_OS | `pop`, `pop-os` |
+| Manjaro | `manjaro`, `manjaro-arm` |
+| EndeavourOS | `endeavouros`, `endeavour` |
+| NixOS | `nixos` |
+| Red Hat Enterprise Linux | `rhel`, `redhat` |
+| CentOS Stream | `centos`, `centos-stream` |
+| Rocky Linux | `rocky`, `rockylinux` |
+| AlmaLinux | `almalinux`, `alma` |
+| Gentoo | `gentoo` |
+| Void Linux | `void`, `voidlinux` |
+| Alpine Linux | `alpine` |
+| Kali Linux | `kali`, `kali-linux` |
+| SteamOS | `steamos`, `steamdeck` |
+| Bazzite | `bazzite` |
+| CachyOS | `cachyos` |
+| Nobara | `nobara` |
+| elementary OS | `elementary`, `elementaryos` |
+| Zorin OS | `zorin`, `zorinos` |
 
 ## Use in a disposable EFI VM
 
@@ -73,6 +118,28 @@ python3 docs/oled-picker/make-font.py AdwaitaSans-Regular.ttf docs/oled-picker/A
   > src/boot/menu-font.h
 ```
 
+## Artwork
+
+The editable vector source is `yaru-art.py`. It uses only self-contained
+paths, shapes, and gradients; the per-distribution hues and motifs are
+visual cues, not copied wordmarks or official icon shapes. Build-time
+Inkscape and Pillow rasterize the source into a 72 logical pixel palette
+and row-span atlas. The runtime blits trusted compiled spans into the
+existing panel; it never opens files or interprets an external icon format.
+
+To regenerate with Inkscape 1.4 and Pillow 12:
+
+```sh
+python3 docs/oled-picker/make-yaru-icons.py
+# Optional: also write editable standalone vectors:
+python3 docs/oled-picker/make-yaru-icons.py --svg-out exported-icons
+```
+
+The vectors and the compiled atlas are supplied with the source patch.
+The generated receipt is used for byte-for-byte focused/unfocused
+framebuffer comparisons at 1× and 2×. The unattended path still does
+not touch GOP, open the graphical menu, or process any icon spans.
+
 ## Verified firmware tests
 
 This branch ships source only. Build the EFI above and run it only in
@@ -94,3 +161,45 @@ and panel/tile/keycap fills are grayscale at 1280×800 and 640×480. This is not
 a physical display or power measurement. The named Fedora and Windows
 entries are fixtures, not running operating systems. Physical firmware,
 Secure Boot, and boot times were not tested.
+
+### Rendering stress and fallback checks
+
+A normal countdown tick redraws only the 20-row (logical pixel) status strip,
+rather than the 384-row panel. If the partial GOP transfer fails, the picker
+retries the full buffered panel. If presentation is still unavailable or the
+firmware changes geometry while the picker is open, the existing text
+fallback applies. These optimizations are only for the visible picker.
+
+For ASan/UBSan coverage of the actual renderer with mock EFI Boot Services
+and GOP, run the following after configuring a build with bootloader support:
+
+```sh
+sh docs/oled-picker/test-gop.sh build
+```
+
+This uses GCC or Clang with the address and undefined-behavior sanitizer
+runtimes and a linker supporting `--wrap`. A traced environment may not allow
+LeakSanitizer; use `ASAN_OPTIONS=detect_leaks=0` there. The mock separately
+asserts each successful EFI pool allocation is released.
+
+Run the VM command above again with `--stress-only` and a different output
+directory to test multiple real OVMF video modes, sustained keyboard input,
+countdown redraws and text-mode recovery. Use the same suite on the
+unmodified EFI for a pixel-for-pixel reference.
+
+Use `--icons-only` with the same VM command to check the distro badge
+catalogue: both compact and normal Type #1 carousels, the 2x layout,
+embedded Type #2 identity precedence, false titles, a Windows-path
+override, long fields and held input. Captures and extracted badge tiles are written
+to the test output directory. Original icon pixels are compared against the generated asset receipt,
+not just checked for presence. The optional host test also checks exact
+ID lookups and confirms every icon stays within its badge at both scales.
+
+The optional `--secure-only` suite uses an **OVMF Secure Boot CODE image**
+(e.g. `OVMF_CODE_4M.secboot.fd`), a matching blank VARS template, OpenSSL,
+`virt-fw-vars`, `sbsign`, and `sbverify`. It generates short-lived test
+keys inside its private temporary directory and enrolls them only into
+copies of the guest VARS file. The output directory does not receive
+any keys. This exercises the signed loader and signed EFI fixture with
+firmware Secure Boot enabled, not an operating system or a production
+signing chain. Never point a firmware test command at a host device.

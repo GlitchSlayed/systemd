@@ -22,6 +22,7 @@ typedef struct System {
 } System;
 
 static const Guid loader = { 0x4a67b082, 0x0a4c, 0x41cf, {0xb6, 0xc7, 0x44, 0x0b, 0x29, 0xbb, 0x8c, 0x4f} };
+static const Guid global = { 0x8be4df61, 0x93ca, 0x11d2, {0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c} };
 static int anchor;
 static int *volatile relocation = &anchor;
 
@@ -56,6 +57,13 @@ __attribute__((ms_abi)) Status entry(void *image, System *st) {
         var(st->runtime, "ONESHOT:", u"LoaderEntryOneShot");
         var(st->runtime, "BOOTCOUNT:", u"LoaderBootCountPath");
         var(st->runtime, "MENUTIME:", u"LoaderTimeMenuUSec");
+        uint8_t secure = 0;
+        size_t size = sizeof(secure);
+        if (st->runtime->get_variable(u"SecureBoot", &global, NULL, &size, &secure) == 0 &&
+            size == sizeof(secure))
+                print(secure == 1 ? "SECUREBOOT:1\n" : "SECUREBOOT:0\n");
+        else
+                print("SECUREBOOT:<absent>\n");
 #ifdef SEED
         /* Standard loader interface, under a disposable QEMU variable store only. */
         static const char16_t next[] = u"trial.conf";

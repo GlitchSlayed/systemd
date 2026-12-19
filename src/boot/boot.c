@@ -534,11 +534,10 @@ static MenuIcon menu_entry_icon(const BootEntry *entry) {
 
         /* An icon is only a presentation hint. Never guess from a display title, and
          * never use the hint for trust decisions or to change entry ordering. */
-        const char16_t *id = entry->os_id ?: entry->sort_key;
-        if (streq16(id, u"fedora"))
-                return MENU_ICON_FEDORA;
-        if (streq16(id, u"ubuntu"))
-                return MENU_ICON_UBUNTU;
+        const char16_t *id = entry->type == LOADER_TYPE2_UKI ? entry->os_id : entry->sort_key;
+        MenuIcon icon = menu_graphics_icon_for_id(id);
+        if (icon != _MENU_ICON_MAX)
+                return icon;
         if (IN_SET(entry->type, LOADER_LINUX, LOADER_UKI, LOADER_TYPE2_UKI, LOADER_UKI_URL))
                 return MENU_ICON_LINUX;
         return MENU_ICON_DISK;
@@ -616,6 +615,7 @@ static bool menu_run(
         }
 
         size_t line_width = 0, entry_padding = 3;
+        bool countdown_tick = false;
         while (IN_SET(action, ACTION_CONTINUE, ACTION_FIRMWARE_SETUP)) {
                 uint64_t key;
 
@@ -625,18 +625,24 @@ static bool menu_run(
                 }
 
                 if (graphical) {
-                        MenuGraphicsTile tiles[MENU_GRAPHICS_MAX_TILES];
-                        for (size_t i = 0; i < visible_max; i++) {
-                                const BootEntry *entry = config->entries[idx_first + i];
-                                tiles[i] = (MenuGraphicsTile) {
-                                        .title = entry->title_show,
-                                        .icon = menu_entry_icon(entry),
-                                        .selected = idx_first + i == idx_highlight,
-                                        .default_entry = idx_first + i == config->idx_default_efivar,
-                                };
-                        }
+                        if (countdown_tick)
+                                err = menu_graphics_update_status(graphical, status);
+                        else {
+                                MenuGraphicsTile tiles[MENU_GRAPHICS_MAX_TILES];
+                                for (size_t i = 0; i < visible_max; i++) {
+                                        const BootEntry *entry = config->entries[idx_first + i];
+                                        tiles[i] = (MenuGraphicsTile) {
+                                                .title = entry->title_show,
+                                                .icon = menu_entry_icon(entry),
+                                                .selected = idx_first + i == idx_highlight,
+                                                .default_entry = idx_first + i == config->idx_default_efivar,
+                                        };
+                                }
 
-                        if (menu_graphics_draw(graphical, tiles, visible_max, idx_first, config->n_entries, status) == EFI_SUCCESS)
+                                err = menu_graphics_draw(graphical, tiles, visible_max, idx_first, config->n_entries, status);
+                        }
+                        countdown_tick = false;
+                        if (err == EFI_SUCCESS)
                                 goto read_key;
 
                         /* No usable graphics or label: render the existing text menu instead. */
@@ -799,7 +805,8 @@ static bool menu_run(
                                 break;
                         }
 
-                        /* update status */
+                        /* The countdown tick did not change the highlight or viewport. */
+                        countdown_tick = true;
                         continue;
                 }
                 if (err != EFI_SUCCESS) {

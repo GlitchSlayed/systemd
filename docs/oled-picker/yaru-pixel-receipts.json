@@ -1,0 +1,182 @@
+{
+  "FEDORA": {
+    "idle": "c2be722b5db53dc308ee6a8b8bb7a66f8d5bf368636d8e07b2c9dd4d8fec3e23",
+    "focused": "dc08843ea1be85295639f4abe27f78c6b68806387546add1b893f56c77440665",
+    "palette": 76,
+    "spans": 840
+  },
+  "UBUNTU": {
+    "idle": "1b5d13c4b0970c23dce71b699b498291c443939597a8f789722694703f9696eb",
+    "focused": "f1899fff92ecba3b1d3a71a37e3e6994eebcb46f7b89ae92117468ebc480ed9b",
+    "palette": 83,
+    "spans": 1147
+  },
+  "WINDOWS": {
+    "idle": "f2fa878c60bf2767e4f4f8320e26e79295a3e62bbf89a49546a7b8468cde31f8",
+    "focused": "6bb7cc309012b16d62eca33ce3bf3413ede0fa3469bac22be98bc912b854b9ca",
+    "palette": 63,
+    "spans": 756
+  },
+  "LINUX": {
+    "idle": "2f8fc17b308258126142fe1537a94bd8e5bbbaa4573ba900c24d0d513bd19dad",
+    "focused": "6946f920fba5c0d1b1ec95e97bd84a6fe9d0888e91e530fa6109c017989605a9",
+    "palette": 68,
+    "spans": 941
+  },
+  "DISK": {
+    "idle": "389f086e8030a566d624edf383fa48eee6b687694019c2500d4f626a97a57fcf",
+    "focused": "e147a2767a2abce67c0cc45ca110d16641a9e009f6a4d1d1834ed2e954fe29eb",
+    "palette": 55,
+    "spans": 843
+  },
+  "TOOL": {
+    "idle": "1d4e75c8e1cf02aea67a88d06f38c9470f5aa1c8edc023a55e236c5db16ccaa4",
+    "focused": "971124a469a8440f8befa6f1a20f78bc20978b202bd5200b19d740a64ce5eab4",
+    "palette": 56,
+    "spans": 746
+  },
+  "DEBIAN": {
+    "idle": "d2236f09958b0707ac6cc1d884e561a4f91fd12c37f24aa460d1693e60268d04",
+    "focused": "48de0da391770c2791efd1be3df6ffe79283e3d4fb1d1d1c05f5cfcd870dd715",
+    "palette": 71,
+    "spans": 1051
+  },
+  "ARCH": {
+    "idle": "3ba577737f0159d3fb8a1862b423c3568a165d8a3109bf232541f021eda0c0d8",
+    "focused": "4e2cdec574eb86ec2578877921188b6ee54ab1dcf5fb26540cfcf59686a9f951",
+    "palette": 81,
+    "spans": 903
+  },
+  "SUSE": {
+    "idle": "b4460a5369223582dd3eed255d8aa1c3398438abd57f97dd8410e3da8c0b815e",
+    "focused": "fe4c5b5798a0b94de54d7c83703ca0250ee689fc6fd593d48c3f0de6bc6ed767",
+    "palette": 70,
+    "spans": 897
+  },
+  "LEAP": {
+    "idle": "3983bb58c850194a9f8de8f967010be4f57ce6b147b55e50cc01f48383303bac",
+    "focused": "700e184fb5837ec528a7725c7ae9483d775f4c44bdf0bb9d1e238090d92d5955",
+    "palette": 57,
+    "spans": 726
+  },
+  "TUMBLEWEED": {
+    "idle": "d02942dc20df91f681d69bc9ad54a7706f54bb7936d0ae89cbe25cc9d48bfcb4",
+    "focused": "b87874653535589d70694dfddf45207d3a29643d546b27cfe54c3eaf6d1f81ce",
+    "palette": 84,
+    "spans": 1115
+  },
+  "MINT": {
+    "idle": "271bc313c821b07f54ea28d8e3e76c269f3c68b2b1e9d22d90300d5209dde744",
+    "focused": "c90f0b03737cbb75d0ec63edd50bfa7ab30e67a3ac47ebbfa0b424010dcd02a8",
+    "palette": 80,
+    "spans": 995
+  },
+  "POP": {
+    "idle": "dbc303f59ccb2ebed37c2d30f0715308bd0bc4fbb4cb18616c2f178292aa7267",
+    "focused": "13698445909f1ed957782e037991914d4281e527751a1c96605d6cb869f1fc83",
+    "palette": 84,
+    "spans": 891
+  },
+  "MANJARO": {
+    "idle": "d3c0b5bba0fc40c6308500c4148c3218b28e025033905f6492ba66c54dfbcf51",
+    "focused": "83d0c80c7e261e5de0337875b173ea5dc50dc88ffd029c106ef8591c7cd96402",
+    "palette": 62,
+    "spans": 899
+  },
+  "ENDEAVOUR": {
+    "idle": "be386716d17c1c15d06e89e0ba6c16ca3b7b4a18823ae620fdeb1ad48b38e3a4",
+    "focused": "495ab013b142cbc83078273207c82ae00a6b85b6b12ced67a704b91c78c4d9c3",
+    "palette": 74,
+    "spans": 877
+  },
+  "NIX": {
+    "idle": "fe8022261d67ae8b8bb96ed887e195f8567af1754f0cd826da83e1128fab5e80",
+    "focused": "8630999c1554801fc69fe6e6eb16eebb802fe2d83f8ef42a9942532cae9b1bd3",
+    "palette": 71,
+    "spans": 1166
+  },
+  "RHEL": {
+    "idle": "f069d53137ae9262cd9790edee6210b10cb2defb895bf171fb8b15ce476dbc57",
+    "focused": "3e5eb2e78d4f918a32defcd7c6f3c2bc5ada49a9749011c5dbfd3bf6ed06de1b",
+    "palette": 62,
+    "spans": 827
+  },
+  "CENTOS": {
+    "idle": "e43179482c5564b72ef352588296253535594cfe4785513dfa2a474829c00436",
+    "focused": "b6d174f43b2ff3d191af16018cde59aad284ed5639f52b617d6097ac42bad69e",
+    "palette": 72,
+    "spans": 1026
+  },
+  "ROCKY": {
+    "idle": "fd824982b8851a2e72b3bd92bc38be3f940d7b3fc85cb3d2357e55cde994c1e2",
+    "focused": "33ab76f02b3f007bf853b710f7d227fcd92c8db4fdf2183b32290de0cbe62851",
+    "palette": 67,
+    "spans": 742
+  },
+  "ALMA": {
+    "idle": "79df4cfe0a82257c5daa869d087da57794140debbfc26bcfdea70bcaf1cfd3a5",
+    "focused": "2d0add1528e0d26b7afe9d16b487d64c6d5c2fb2f1a8ed012b2f1f96f2df1f8d",
+    "palette": 78,
+    "spans": 906
+  },
+  "GENTOO": {
+    "idle": "82725773ac850c7fd654b2510e89d2cd3b7a2929c7560e148aaa21f76b9aa766",
+    "focused": "908b15e91c3f0f4bf0680c3bae925f46a99498495d28754d5139d008a379f3cb",
+    "palette": 66,
+    "spans": 909
+  },
+  "VOID": {
+    "idle": "65bdd47593ef9c466066c80ecac2ec5eb9784c858d2473cc69021dcb1a44d2c3",
+    "focused": "797c6b80b0e2b5fb1914e0a44a1d13ed66f6b0297bb1d22cdf8638921f24b1a4",
+    "palette": 69,
+    "spans": 957
+  },
+  "ALPINE": {
+    "idle": "5e3b824e1bfb7e2c56ffd1cd03b01ce49d9a2318cb8266e6de21a61a943326ac",
+    "focused": "82e53df773327eed1dfe603407ba829e8bd84d54e8a3f19eee7458f333be85c8",
+    "palette": 63,
+    "spans": 802
+  },
+  "KALI": {
+    "idle": "90c176f3d145aaafcf0b5b176225e4a52988196dcd5a63348180fe4ae94ca683",
+    "focused": "41de89443f3ef7ddc21436e28c840c7030ac7c1114ae5a6d03d882d0b6d4fe91",
+    "palette": 78,
+    "spans": 891
+  },
+  "STEAMOS": {
+    "idle": "ae3ce1f46697353bdecf898c25ee9ed80991c97c2420e11d6fe7af99629af25c",
+    "focused": "2c9cc5b6fe724405aa0c15b07f156a6a9b7fbf05db1cdf7d6ce89949c59d1546",
+    "palette": 68,
+    "spans": 1062
+  },
+  "BAZZITE": {
+    "idle": "0afcb3f9c2f31e49fac621f0e2b34aa4201076b2c14c6805d0a6d0e489b1a6a3",
+    "focused": "e492a95ada8dc8c16766ff89ba2e564fcb15d5862810e7dad9034cfa7892b2d0",
+    "palette": 78,
+    "spans": 924
+  },
+  "CACHY": {
+    "idle": "614e2da2836b400c1d34a43918fa4b6ee961f5bee24ff25dc4f4c2bd7f71360c",
+    "focused": "a25fac0fc0a87fa1f52a8ebb1c51e4b91cb2c111ad5139760d0c7eb783f3c42f",
+    "palette": 79,
+    "spans": 800
+  },
+  "NOBARA": {
+    "idle": "a5243ba0e5aafcc152678408d826395bc16fea9649a347382ac658d8773d04f0",
+    "focused": "206354de25300b1c758d22aff479493718a7683e00398fb2a8b276d6a500a7fa",
+    "palette": 67,
+    "spans": 947
+  },
+  "ELEMENTARY": {
+    "idle": "5443f5d7fc8b6549039f8d6c767f25b103ba251e1e622972467456c257b96dc7",
+    "focused": "5db41f78ce15db1ca455e829f041899e61c5aa4180e839c6d498d8f2f912fe68",
+    "palette": 63,
+    "spans": 736
+  },
+  "ZORIN": {
+    "idle": "490c18290ebb9926c93ac67ef1f491a7c0b740ca92ae6a51492c5ae0c754d250",
+    "focused": "c3e3efe2841bd5776a93d2c9fa0f0718b1f6d828f8baba2aa9a1917767e98cc5",
+    "palette": 71,
+    "spans": 800
+  }
+}

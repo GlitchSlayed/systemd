@@ -12,6 +12,31 @@ typedef enum MenuIcon {
         MENU_ICON_LINUX,
         MENU_ICON_DISK,
         MENU_ICON_TOOL,
+        MENU_ICON_DEBIAN,
+        MENU_ICON_ARCH,
+        MENU_ICON_SUSE,
+        MENU_ICON_LEAP,
+        MENU_ICON_TUMBLEWEED,
+        MENU_ICON_MINT,
+        MENU_ICON_POP,
+        MENU_ICON_MANJARO,
+        MENU_ICON_ENDEAVOUR,
+        MENU_ICON_NIX,
+        MENU_ICON_RHEL,
+        MENU_ICON_CENTOS,
+        MENU_ICON_ROCKY,
+        MENU_ICON_ALMA,
+        MENU_ICON_GENTOO,
+        MENU_ICON_VOID,
+        MENU_ICON_ALPINE,
+        MENU_ICON_KALI,
+        MENU_ICON_STEAMOS,
+        MENU_ICON_BAZZITE,
+        MENU_ICON_CACHY,
+        MENU_ICON_NOBARA,
+        MENU_ICON_ELEMENTARY,
+        MENU_ICON_ZORIN,
+        _MENU_ICON_MAX,
 } MenuIcon;
 
 typedef struct MenuGraphicsTile {
@@ -23,6 +48,7 @@ typedef struct MenuGraphicsTile {
 
 typedef struct MenuGraphics MenuGraphics;
 
+MenuIcon menu_graphics_icon_for_id(const char16_t *id);
 MenuGraphics* menu_graphics_open(size_t n_entries);
 MenuGraphics* menu_graphics_close(MenuGraphics *menu);
 size_t menu_graphics_tiles(const MenuGraphics *menu);
@@ -33,3 +59,4 @@ EFI_STATUS menu_graphics_draw(
                 size_t first,
                 size_t total,
                 const char16_t *status);
+EFI_STATUS menu_graphics_update_status(MenuGraphics *menu, const char16_t *status);

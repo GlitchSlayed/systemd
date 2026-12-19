@@ -3,6 +3,7 @@
 #include "graphics.h"
 #include "menu-font.h"
 #include "menu-graphics.h"
+#include "menu-yaru-rasters.h"
 #include "proto/graphics-output.h"
 #include "util.h"
 
@@ -15,6 +16,7 @@ enum {
         PANEL_MAX_WIDTH = 1056,
         PANEL_MIN_WIDTH = 452,
         PANEL_HEIGHT = 384,
+        STATUS_Y = 297,
         KEYCAP_Y = 341,
         KEYCAP_HEIGHT = 28,
         TILE_WIDTH = 170,
@@ -42,6 +44,7 @@ struct MenuGraphics {
         Pixel *pixels;
         size_t screen_width, screen_height;
         size_t width, stride, tiles, scale;
+        size_t dialog_width; /* Set after the initial full draw. */
 };
 
 static EFI_GRAPHICS_OUTPUT_PROTOCOL* find_gop(void) {
@@ -307,86 +310,143 @@ static bool shortcut_legend(MenuGraphics *menu, size_t dialog_width) {
         return true;
 }
 
-static void disc(MenuGraphics *menu, size_t x, size_t y, size_t radius, Pixel color) {
-        for (size_t i = 0; i <= radius; i++) {
-                size_t half = 0;
-                while ((half + 1) * (half + 1) + i * i <= radius * radius)
-                        half++;
-                rect(menu, x - half, y + i, 2 * half + 1, 1, color);
-                if (i > 0)
-                        rect(menu, x - half, y - i, 2 * half + 1, 1, color);
-        }
+MenuIcon menu_graphics_icon_for_id(const char16_t *id) {
+        static const struct {
+                const char16_t *id;
+                MenuIcon icon;
+        } ids[] = {
+                { u"fedora", MENU_ICON_FEDORA },
+                { u"fedora-asahi-remix", MENU_ICON_FEDORA },
+                { u"ubuntu", MENU_ICON_UBUNTU },
+                { u"debian", MENU_ICON_DEBIAN },
+                { u"arch", MENU_ICON_ARCH },
+                { u"archlinux", MENU_ICON_ARCH },
+                { u"opensuse", MENU_ICON_SUSE },
+                { u"opensuse-microos", MENU_ICON_SUSE },
+                { u"opensuse-aeon", MENU_ICON_SUSE },
+                { u"opensuse-kalpa", MENU_ICON_SUSE },
+                { u"sles", MENU_ICON_SUSE },
+                { u"sled", MENU_ICON_SUSE },
+                { u"opensuse-leap", MENU_ICON_LEAP },
+                { u"opensuse-tumbleweed", MENU_ICON_TUMBLEWEED },
+                { u"linuxmint", MENU_ICON_MINT },
+                { u"mint", MENU_ICON_MINT },
+                { u"lmde", MENU_ICON_MINT },
+                { u"pop", MENU_ICON_POP },
+                { u"pop-os", MENU_ICON_POP },
+                { u"manjaro", MENU_ICON_MANJARO },
+                { u"manjaro-arm", MENU_ICON_MANJARO },
+                { u"endeavouros", MENU_ICON_ENDEAVOUR },
+                { u"endeavour", MENU_ICON_ENDEAVOUR },
+                { u"nixos", MENU_ICON_NIX },
+                { u"rhel", MENU_ICON_RHEL },
+                { u"redhat", MENU_ICON_RHEL },
+                { u"centos", MENU_ICON_CENTOS },
+                { u"centos-stream", MENU_ICON_CENTOS },
+                { u"rocky", MENU_ICON_ROCKY },
+                { u"rockylinux", MENU_ICON_ROCKY },
+                { u"almalinux", MENU_ICON_ALMA },
+                { u"alma", MENU_ICON_ALMA },
+                { u"gentoo", MENU_ICON_GENTOO },
+                { u"void", MENU_ICON_VOID },
+                { u"voidlinux", MENU_ICON_VOID },
+                { u"alpine", MENU_ICON_ALPINE },
+                { u"kali", MENU_ICON_KALI },
+                { u"kali-linux", MENU_ICON_KALI },
+                { u"steamos", MENU_ICON_STEAMOS },
+                { u"steamdeck", MENU_ICON_STEAMOS },
+                { u"bazzite", MENU_ICON_BAZZITE },
+                { u"cachyos", MENU_ICON_CACHY },
+                { u"nobara", MENU_ICON_NOBARA },
+                { u"elementary", MENU_ICON_ELEMENTARY },
+                { u"elementaryos", MENU_ICON_ELEMENTARY },
+                { u"zorin", MENU_ICON_ZORIN },
+                { u"zorinos", MENU_ICON_ZORIN },
+        };
+
+        if (id && *id)
+                for (size_t i = 0; i < ELEMENTSOF(ids); i++)
+                        if (streq16(id, ids[i].id))
+                                return ids[i].icon;
+
+        return _MENU_ICON_MAX;
 }
 
-static void badge(MenuGraphics *menu, size_t x, size_t y, Pixel frame, Pixel surface) {
-        round_rect(menu, x, y, 72, 72, 20, frame);
-        round_rect(menu, x + 1, y + 1, 70, 70, 19, surface);
+static uint8_t icon_blend(uint8_t bg, uint8_t fg, uint8_t alpha) {
+        return (uint8_t) (((255 - alpha) * bg + alpha * fg + 127) / 255);
 }
 
 static void icon_draw(MenuGraphics *menu, size_t x, size_t y, MenuIcon icon, bool selected) {
-        /* Original geometric pictograms; no redistribution of upstream OS logomarks. */
-        Pixel light = GRAY(248);
-        Pixel neutral = GRAY(selected ? 80 : 61);
-        Pixel edge = GRAY(selected ? 105 : 78);
-        switch (icon) {
-        case MENU_ICON_FEDORA: {
-                Pixel blue = RGB(32, 90, 164);
-                badge(menu, x, y, RGB(81, 138, 207), blue);
-                /* A letter badge, with no infinity mark. */
-                disc(menu, x + 40, y + 27, 11, light);
-                disc(menu, x + 40, y + 27, 5, blue);
-                rect(menu, x + 41, y + 26, 13, 14, blue);
-                round_rect(menu, x + 29, y + 24, 7, 31, 3, light);
-                round_rect(menu, x + 21, y + 33, 28, 6, 2, light);
-                return;
-        }
-        case MENU_ICON_UBUNTU: {
-                Pixel surface = RGB(166, 56, 35);
-                badge(menu, x, y, RGB(228, 113, 82), surface);
-                Pixel sun = RGB(255, 190, 131);
-                disc(menu, x + 35, y + 38, 21, sun);
-                disc(menu, x + 35, y + 38, 17, surface);
-                disc(menu, x + 35, y + 38, 9, light);
-                disc(menu, x + 53, y + 21, 7, surface);
-                disc(menu, x + 53, y + 21, 4, light);
-                return;
-        }
-        case MENU_ICON_WINDOWS:
-                badge(menu, x, y, RGB(72, 149, 181), RGB(33, 99, 132));
-                for (size_t j = 0; j < 2; j++)
-                        for (size_t i = 0; i < 2; i++)
-                                round_rect(menu, x + 17 + 20 * i, y + 17 + 20 * j, 17, 17, 2,
-                                           (i + j == 0) ? light : RGB(197, 233, 247));
-                return;
-        case MENU_ICON_LINUX: {
-                badge(menu, x, y, GRAY(101), GRAY(59));
-                Pixel body = GRAY(30);
-                disc(menu, x + 36, y + 41, 18, body);
-                disc(menu, x + 36, y + 26, 13, body);
-                disc(menu, x + 36, y + 43, 11, light);
-                disc(menu, x + 32, y + 23, 3, light);
-                disc(menu, x + 40, y + 23, 3, light);
-                disc(menu, x + 36, y + 29, 3, RGB(255, 177, 76));
-                for (size_t i = 0; i < 2; i++)
-                        round_rect(menu, x + 22 + 17 * i, y + 53, 11, 6, 2, RGB(248, 162, 62));
-                return;
-        }
-        case MENU_ICON_DISK:
-                badge(menu, x, y, edge, neutral);
-                round_rect(menu, x + 15, y + 22, 42, 30, 7, GRAY(225));
-                round_rect(menu, x + 18, y + 25, 36, 24, 5, neutral);
-                disc(menu, x + 24, y + 42, 2, GRAY(225));
-                rect(menu, x + 41, y + 41, 9, 2, GRAY(225));
-                return;
-        case MENU_ICON_TOOL:
-                badge(menu, x, y, edge, neutral);
-                for (size_t j = 0; j < 3; j++) {
-                        size_t yy = y + 21 + 13 * j;
-                        rect(menu, x + 17, yy, 38, 2, light);
-                        rect(menu, x + (j == 1 ? 43 : 25), yy - 3, 5, 8, light);
+        enum { BADGE_SIZE = 72 };
+        assert(_MENU_ICON_MAX == ELEMENTSOF(yaru_rasters));
+
+        if ((unsigned) icon >= _MENU_ICON_MAX)
+                icon = MENU_ICON_DISK;
+        const YaruRaster *art = &yaru_rasters[icon];
+        Pixel bg = selected ? color_selected : color_tile;
+        size_t col = 0, row = 0;
+
+        /* These generated spans cover exactly one logical row at a time. There is no
+         * external icon lookup, decompressor, file parser or allocation here. */
+        for (size_t i = 0; i < art->n_spans; i++) {
+                uint16_t span = art->spans[i];
+                size_t count = span >> 8;
+                uint32_t rgba = art->palette[(uint8_t) span];
+                uint8_t alpha = (uint8_t) (rgba >> 24);
+                assert(count > 0 && count <= BADGE_SIZE - col && row < BADGE_SIZE);
+
+                if (alpha > 0)
+                        rect(menu, x + col, y + row, count, 1,
+                             RGB(icon_blend(bg.Red, (uint8_t) (rgba >> 16), alpha),
+                                 icon_blend(bg.Green, (uint8_t) (rgba >> 8), alpha),
+                                 icon_blend(bg.Blue, (uint8_t) rgba, alpha)));
+                col += count;
+                if (col == BADGE_SIZE) {
+                        row++;
+                        col = 0;
                 }
-                return;
         }
+        assert(row == BADGE_SIZE && col == 0);
+}
+
+static EFI_STATUS present_rows(MenuGraphics *menu, size_t y, size_t rows) {
+        assert(y < PANEL_HEIGHT);
+        assert(rows > 0 && rows <= PANEL_HEIGHT - y);
+
+        /* A firmware-initiated mode change invalidates the saved viewport. */
+        if (!menu->gop->Mode || !menu->gop->Mode->Info ||
+            menu->gop->Mode->Info->HorizontalResolution != menu->screen_width ||
+            menu->gop->Mode->Info->VerticalResolution != menu->screen_height)
+                return EFI_UNSUPPORTED;
+
+        size_t offset = y * menu->scale;
+        size_t w = menu->stride, h = PANEL_HEIGHT * menu->scale;
+        return menu->gop->Blt(
+                        menu->gop, menu->pixels + offset * w, EfiBltBufferToVideo, 0, 0,
+                        (menu->screen_width - w) / 2, (menu->screen_height - h) / 2 + offset,
+                        w, rows * menu->scale, w * sizeof(Pixel));
+}
+
+EFI_STATUS menu_graphics_update_status(MenuGraphics *menu, const char16_t *status) {
+        assert(menu);
+        assert(status);
+
+        size_t dialog_width = menu->dialog_width;
+        if (dialog_width == 0 || !text_supported(status) || text_width(status) > dialog_width - 42)
+                return EFI_UNSUPPORTED;
+
+        /* On a countdown tick no tile or other UI state changes. Erase just the old text
+         * before drawing the new text: the number can change width as we count down. */
+        size_t x = (menu->width - dialog_width) / 2;
+        rect(menu, x + 1, STATUS_Y, dialog_width - 2, FONT_HEIGHT, color_dialog);
+        centered_text(menu, menu->width / 2, STATUS_Y, status, color_dialog, color_dim);
+
+        EFI_STATUS err = present_rows(menu, STATUS_Y, FONT_HEIGHT);
+        if (err == EFI_SUCCESS)
+                return err;
+
+        /* A firmware that rejects the smaller transfer can still display the cached panel. */
+        return present_rows(menu, 0, PANEL_HEIGHT);
 }
 
 EFI_STATUS menu_graphics_draw(
@@ -450,14 +510,13 @@ EFI_STATUS menu_graphics_draw(
         _cleanup_free_ char16_t *index = NULL;
         if (!status)
                 index = xasprintf("%zu of %zu%ls", selected_index + 1, total, saved ? u"   Saved default" : u"");
-        centered_text(menu, width / 2, 297, status ?: index, color_dialog, color_dim);
+        centered_text(menu, width / 2, STATUS_Y, status ?: index, color_dialog, color_dim);
         rect(menu, dialog_x + 22, 326, dialog_width - 44, 1, GRAY(64));
         if (!shortcut_legend(menu, dialog_width))
                 return EFI_UNSUPPORTED;
 
-        size_t w = width * menu->scale, h = PANEL_HEIGHT * menu->scale;
-        return menu->gop->Blt(
-                        menu->gop, menu->pixels, EfiBltBufferToVideo, 0, 0,
-                        (menu->screen_width - w) / 2, (menu->screen_height - h) / 2,
-                        w, h, menu->stride * sizeof(Pixel));
+        EFI_STATUS err = present_rows(menu, 0, PANEL_HEIGHT);
+        if (err == EFI_SUCCESS)
+                menu->dialog_width = dialog_width;
+        return err;
 }
